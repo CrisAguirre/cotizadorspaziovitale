@@ -20,14 +20,13 @@
     <a routerLink="/control" routerLinkActive="active" class="nav-item">
       <span>📊 Control</span>
     </a>
-    <a *ngIf="authService.getUser()?.role === 'admin'" routerLink="/price-list" routerLinkActive="active" class="nav-item">
+    <a routerLink="/price-list" routerLinkActive="active" class="nav-item">
       <span>💰 Lista de Precios</span>
     </a>
-    <a *ngIf="authService.getUser()?.role === 'admin'" routerLink="/activity" routerLinkActive="active" class="nav-item">
+    <a routerLink="/activity" routerLinkActive="active" class="nav-item">
       <span>📋 Actividad</span>
     </a>
-    <!-- Solo admin ve configuración -->
-    <a *ngIf="authService.getUser()?.role === 'admin'" routerLink="/settings" routerLinkActive="active" class="nav-item">
+    <a routerLink="/settings" routerLinkActive="active" class="nav-item">
       <span>⚙️ Configuración</span>
     </a>
 

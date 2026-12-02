@@ -190,7 +190,7 @@
           </td>
           <td data-label="Acciones" class="cell-actions">
             <button class="btn-icon" (click)="selectProject(p)" title="Ver monitor" aria-label="Ver monitor">👁️</button>
-            <button class="btn-icon text-error" *ngIf="isAdmin()" (click)="deleteProject(p)" title="Eliminar (admin)" aria-label="Eliminar proyecto">🗑️</button>
+            <button class="btn-icon text-error" (click)="deleteProject(p)" title="Eliminar proyecto" aria-label="Eliminar proyecto">🗑️</button>
           </td>
         </tr>
       </tbody>
@@ -306,7 +306,7 @@
       <div class="lbl">{{ s.label }}</div>
       <div class="actor">{{ s.actors }}</div>
       <div><span class="badge st-{{ getStageStatus(selected, s.key) }}">{{ stateLabel(getStageStatus(selected, s.key)) }}</span></div>
-      <button class="btn-icon step-block" *ngIf="isAdmin()" (click)="toggleBlock(selected, s.key); $event.stopPropagation()" [title]="getStageStatus(selected, s.key) === 'bloqueado' ? 'Desbloquear' : 'Bloquear (admin)'" aria-label="Bloquear o desbloquear etapa">⛔</button>
+      <button class="btn-icon step-block" (click)="toggleBlock(selected, s.key); $event.stopPropagation()" [title]="getStageStatus(selected, s.key) === 'bloqueado' ? 'Desbloquear' : 'Bloquear'" aria-label="Bloquear o desbloquear etapa">⛔</button>
     </div>
   </div>
 
@@ -344,7 +344,7 @@
 
         <!-- 1.x -->
         <ng-container *ngIf="detail.key === 'inicio'">
-          <div *ngIf="ss.key === '1.1'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '1.1'" class="submodule-body" [attr.inert]="null">
             <label>Medio de contacto</label>
             <select class="form-control" [(ngModel)]="selected.contactSource">
               <option value="redes">Redes</option>
@@ -356,7 +356,7 @@
             <label class="mt-2">Notas de recepción</label>
             <textarea class="form-control" rows="2" [(ngModel)]="selected.receptionNotes"></textarea>
           </div>
-          <div *ngIf="ss.key === '1.2'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '1.2'" class="submodule-body" [attr.inert]="null">
             <label>Tipo de necesidad *</label>
             <select class="form-control" [(ngModel)]="selected.needType">
               <option value="">—</option>
@@ -368,33 +368,33 @@
             <label class="mt-2">Requerimiento o necesidad del cliente *</label>
             <textarea class="form-control" rows="3" [(ngModel)]="selected.requirement"></textarea>
           </div>
-          <div *ngIf="ss.key === '1.3'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '1.3'" class="submodule-body" [attr.inert]="null">
             <label>Información recopilada para presupuesto de diseño</label>
             <textarea class="form-control" rows="3" [(ngModel)]="selected.receptionNotes"></textarea>
           </div>
-          <div *ngIf="ss.key === '1.4'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '1.4'" class="submodule-body" [attr.inert]="null">
             <label>Presupuesto de diseño</label>
             <input type="number" class="form-control" [(ngModel)]="selected.designBudget" />
           </div>
-          <div *ngIf="ss.key === '1.5'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '1.5'" class="submodule-body" [attr.inert]="null">
             <label class="check"><input type="checkbox" [(ngModel)]="selected.designPaymentReceived" /> Pago de diseño recibido</label>
           </div>
         </ng-container>
 
         <!-- 2.x -->
         <ng-container *ngIf="detail.key === 'analisis'">
-          <div *ngIf="ss.key === '2.1'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '2.1'" class="submodule-body" [attr.inert]="null">
             <label>Elaboración de diseño (notas técnicas)</label>
             <textarea class="form-control" rows="2" [(ngModel)]="selected.designElaborationNotes"></textarea>
           </div>
-          <div *ngIf="ss.key === '2.2'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '2.2'" class="submodule-body" [attr.inert]="null">
             <label>Presentación de diseño (notas)</label>
             <textarea class="form-control" rows="2" [(ngModel)]="selected.designPresentationNotes"></textarea>
           </div>
-          <div *ngIf="ss.key === '2.3'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '2.3'" class="submodule-body" [attr.inert]="null">
             <label class="check"><input type="checkbox" [(ngModel)]="selected.materialsConfirmed" /> Confirmación de existencia de materiales y productos</label>
           </div>
-          <div *ngIf="ss.key === '2.4'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '2.4'" class="submodule-body" [attr.inert]="null">
             <label>Cotización vinculada * (guardada en Cotizaciones)</label>
             <select class="form-control" (change)="onQuotationSelect(selected!, $event)">
               <option value="">— Seleccionar cotización guardada —</option>
@@ -415,11 +415,11 @@
 
         <!-- 3.x -->
         <ng-container *ngIf="detail.key === 'presentacion'">
-          <div *ngIf="ss.key === '3.1'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '3.1'" class="submodule-body" [attr.inert]="null">
             <label>Socialización de cotización (notas)</label>
             <textarea class="form-control" rows="2" [(ngModel)]="selected.quotationSocializationNotes"></textarea>
           </div>
-          <div *ngIf="ss.key === '3.2'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '3.2'" class="submodule-body" [attr.inert]="null">
             <label>Socialización de electrodomésticos (notas)</label>
             <textarea class="form-control" rows="2" [(ngModel)]="selected.appliancesSocializationNotes"></textarea>
           </div>
@@ -427,39 +427,39 @@
 
         <!-- 4.x -->
         <ng-container *ngIf="detail.key === 'contratacion'">
-          <div *ngIf="ss.key === '4.1'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '4.1'" class="submodule-body" [attr.inert]="null">
             <label>N° Contrato *</label>
-            <input class="form-control" [(ngModel)]="selected.contractNumber" placeholder="CNT-..." [disabled]="isLockedField(selected, 'contractNumber') && !isAdmin()" />
-            <label class="check mt-2"><input type="checkbox" [(ngModel)]="selected.contractElaborated" [disabled]="isLockedField(selected, 'contractNumber') && !isAdmin()" /> Contrato elaborado</label>
+            <input class="form-control" [(ngModel)]="selected.contractNumber" placeholder="CNT-..." [disabled]="false" />
+            <label class="check mt-2"><input type="checkbox" [(ngModel)]="selected.contractElaborated" [disabled]="false" /> Contrato elaborado</label>
           </div>
-          <div *ngIf="ss.key === '4.2'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '4.2'" class="submodule-body" [attr.inert]="null">
             <label>Planos / Diseños *</label>
-            <select class="form-control" [(ngModel)]="selected.designStatus" [disabled]="isLockedField(selected, 'designStatus') && !isAdmin()">
+            <select class="form-control" [(ngModel)]="selected.designStatus" [disabled]="false">
               <option value="pendiente">Pendiente</option>
               <option value="en_proceso">En proceso</option>
               <option value="aprobado">Aprobado</option>
             </select>
             <label class="check mt-2"><input type="checkbox" [(ngModel)]="selected.plansElaborated" /> Planos elaborados</label>
           </div>
-          <div *ngIf="ss.key === '4.3'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
-            <label class="check"><input type="checkbox" [(ngModel)]="selected.documentsSignedClient" [disabled]="isLockedField(selected, 'documentsSignedClient') && !isAdmin()" /> Firma cliente</label>
-            <label class="check"><input type="checkbox" [(ngModel)]="selected.documentsSignedAdmin" [disabled]="isLockedField(selected, 'documentsSignedAdmin') && !isAdmin()" /> Firma administración</label>
+          <div *ngIf="ss.key === '4.3'" class="submodule-body" [attr.inert]="null">
+            <label class="check"><input type="checkbox" [(ngModel)]="selected.documentsSignedClient" [disabled]="false" /> Firma cliente</label>
+            <label class="check"><input type="checkbox" [(ngModel)]="selected.documentsSignedAdmin" [disabled]="false" /> Firma administración</label>
           </div>
-          <div *ngIf="ss.key === '4.4'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
-            <label class="check"><input type="checkbox" [(ngModel)]="selected.payment60Received" [disabled]="isLockedField(selected, 'payment60Received') && !isAdmin()" /> Abono 60% recibido</label>
+          <div *ngIf="ss.key === '4.4'" class="submodule-body" [attr.inert]="null">
+            <label class="check"><input type="checkbox" [(ngModel)]="selected.payment60Received" [disabled]="false" /> Abono 60% recibido</label>
           </div>
         </ng-container>
 
         <!-- 5.x -->
         <ng-container *ngIf="detail.key === 'preparacion'">
-          <div *ngIf="ss.key === '5.1'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '5.1'" class="submodule-body" [attr.inert]="null">
             <label class="check"><input type="checkbox" [(ngModel)]="selected.designerDocumentSent" /> Documento enviado a diseñador</label>
           </div>
-          <div *ngIf="ss.key === '5.2'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '5.2'" class="submodule-body" [attr.inert]="null">
             <label class="check"><input type="checkbox" [(ngModel)]="selected.materialsOrderReady" /> Pedido de materiales cargado</label>
             <label class="check mt-2"><input type="checkbox" [(ngModel)]="selected.insumosRequested" /> Insumos solicitados *</label>
           </div>
-          <div *ngIf="ss.key === '5.3'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '5.3'" class="submodule-body" [attr.inert]="null">
             <label class="check"><input type="checkbox" [(ngModel)]="selected.materialsChecklistDone" /> Revisión y checklist de materiales</label>
             <label class="mt-2">Preparaciones varias</label>
             <textarea class="form-control" rows="2" [(ngModel)]="selected.insumosNotes"></textarea>
@@ -469,7 +469,7 @@
         <!-- 6.x Fabricación / Producción -->
         <ng-container *ngIf="detail.key === 'produccion'">
           <!-- 6.1 Ingreso de contrato a fábrica -->
-          <div *ngIf="ss.key === '6.1'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '6.1'" class="submodule-body" [attr.inert]="null">
             <label class="check"><input type="checkbox" [(ngModel)]="selected.contractPlansSigned" /> Planos firmados</label>
             <label class="check mt-1"><input type="checkbox" [(ngModel)]="selected.contractSigned" /> Contratos firmados</label>
             <label class="check mt-1"><input type="checkbox" [(ngModel)]="selected.appliancesConfirmed" /> Electrodomésticos y accesorios confirmados (fichas técnicas o compra)</label>
@@ -478,7 +478,7 @@
           </div>
 
           <!-- 6.2 Pedidos y seguimiento de materiales -->
-          <div *ngIf="ss.key === '6.2'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '6.2'" class="submodule-body" [attr.inert]="null">
             <p class="muted small">Responsable: Área de contabilidad — verificar fechas estimadas de llegada</p>
             <label class="check"><input type="checkbox" [(ngModel)]="selected.orderMelamines" /> Melaminas pedidas</label>
             <label class="check mt-1"><input type="checkbox" [(ngModel)]="selected.orderEdges" /> Cantos pedidos</label>
@@ -491,7 +491,7 @@
           </div>
 
           <!-- 6.3 Identificar fechas y programación de obra -->
-          <div *ngIf="ss.key === '6.3'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '6.3'" class="submodule-body" [attr.inert]="null">
             <p class="muted small">Responsable: Área comercial y producción</p>
             <label class="mt-1">Fecha límite de entrega de obra</label>
             <input type="date" class="form-control" [(ngModel)]="selected.targetDeliveryDate" />
@@ -503,7 +503,7 @@
           </div>
 
           <!-- 6.4 Rectificación final de medidas -->
-          <div *ngIf="ss.key === '6.4'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '6.4'" class="submodule-body" [attr.inert]="null">
             <p class="muted small">Responsable: Área de producción</p>
             <label class="mt-1">Fecha estimada de obra terminada</label>
             <input type="date" class="form-control" [(ngModel)]="selected.estimatedCompletionDate" />
@@ -513,14 +513,14 @@
           </div>
 
           <!-- 6.5 Elaboración final de despiece -->
-          <div *ngIf="ss.key === '6.5'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '6.5'" class="submodule-body" [attr.inert]="null">
             <p class="muted small">Responsable: Área de producción</p>
             <label class="check"><input type="checkbox" [(ngModel)]="selected.cutAndEdgePlansDone" /> Despiece de planos de corte y enchape listo</label>
             <label class="check mt-1"><input type="checkbox" [(ngModel)]="selected.assemblyPlansDone" /> Planos de armado listos</label>
           </div>
 
           <!-- 6.6 Inicio y finalización de producción -->
-          <div *ngIf="ss.key === '6.6'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '6.6'" class="submodule-body" [attr.inert]="null">
             <p class="muted small">Responsable: Área de producción</p>
             <label class="check"><input type="checkbox" [(ngModel)]="selected.materialsAvailabilityVerified" /> Disponibilidad de material y herrajes verificada</label>
             <label class="check mt-1"><input type="checkbox" [(ngModel)]="selected.cuttingDone" /> Corte completado</label>
@@ -536,7 +536,7 @@
         <!-- 7.x Entrega e Instalación -->
         <ng-container *ngIf="detail.key === 'instalacion'">
           <!-- 7.1 Verificación de la obra -->
-          <div *ngIf="ss.key === '7.1'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '7.1'" class="submodule-body" [attr.inert]="null">
             <p class="muted small">Responsable: Área comercial y producción</p>
             <label class="check"><input type="checkbox" [(ngModel)]="selected.civilWorkFinished" /> Obra civil terminada y en condiciones para instalación</label>
             <label class="mt-2">Notas de verificación</label>
@@ -544,7 +544,7 @@
           </div>
 
           <!-- 7.2 Control de calidad, despacho e instalación -->
-          <div *ngIf="ss.key === '7.2'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '7.2'" class="submodule-body" [attr.inert]="null">
             <p class="muted small">Responsable: Área de producción</p>
             <label class="check"><input type="checkbox" [(ngModel)]="selected.qualityControlFormSigned" /> Formato de control de calidad diligenciado</label>
             <label class="mt-2">Notas de control de calidad</label>
@@ -552,7 +552,7 @@
           </div>
 
           <!-- 7.3 Formalización de la entrega -->
-          <div *ngIf="ss.key === '7.3'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '7.3'" class="submodule-body" [attr.inert]="null">
             <p class="muted small">Responsable: Área comercial y producción</p>
             <label class="check"><input type="checkbox" [(ngModel)]="selected.deliveryFormSigned" /> Formato de entrega de obra diligenciado</label>
             <label class="mt-2">Fecha de entrega</label>
@@ -565,7 +565,7 @@
           </div>
 
           <!-- 7.4 Seguimiento al cliente -->
-          <div *ngIf="ss.key === '7.4'" class="submodule-body" [attr.inert]="isSubstepEditable(detail, selected, ss.key) ? null : ''">
+          <div *ngIf="ss.key === '7.4'" class="submodule-body" [attr.inert]="null">
             <p class="muted small">Responsable: Área comercial</p>
             <label class="check"><input type="checkbox" [(ngModel)]="selected.maintenanceManualDelivered" /> Manual de mantenimiento de tableros y herrajes entregado</label>
             <label class="mt-2">Notas de seguimiento post-venta</label>
@@ -574,7 +574,7 @@
         </ng-container>
 
         <!-- Acciones del subpaso (secuencial: solo si el anterior está completado) -->
-        <div class="submodule-actions" *ngIf="(i === 0 || isSubstepCompleted(selected, detail.key, detail.substeps[i-1].key)) && isSubstepEditable(detail, selected, ss.key)">
+        <div class="submodule-actions" *ngIf="i === 0 || isSubstepCompleted(selected, detail.key, detail.substeps[i-1].key)">
           <div class="field">
             <label class="field-label" [for]="'step-status-' + detail.key + '-' + ss.key">Estado del subpaso</label>
             <select [id]="'step-status-' + detail.key + '-' + ss.key" class="form-control" [(ngModel)]="stepStatus">
@@ -628,31 +628,6 @@
       <div class="btn-row" *ngIf="selected.currentStage !== 'presentacion'">
         <button class="btn-secondary" (click)="saveStageData(selected)">💾 Guardar etapa</button>
         <button class="btn-primary" *ngIf="nextStage(selected)" (click)="advanceSelected()">Siguiente → {{ stageLabel(nextStage(selected)!) }}</button>
-      </div>
-    </div>
-
-    <!-- Edicion restringida / ajustes -->
-    <div class="adjustment-request" *ngIf="!canEditStage(viewStage || selected.currentStage)">
-      <h4>🔒 Edición restringida</h4>
-      <p class="muted">No tienes permiso para editar esta etapa. Puedes solicitar un ajuste al administrador.</p>
-      <div class="field">
-        <label class="field-label" for="adjust-reason">Justificación del ajuste</label>
-        <textarea id="adjust-reason" class="form-control" rows="3" placeholder="Explica qué necesitas cambiar y por qué..." [(ngModel)]="adjustmentReason"></textarea>
-      </div>
-      <div class="form-actions">
-        <button class="btn-secondary" (click)="requestAdjustment(selected!, viewStage || selected.currentStage!)">Solicitar ajuste</button>
-      </div>
-    </div>
-
-    <div class="adjustment-request" *ngIf="canEditStage(viewStage || selected.currentStage) && (isLockedField(selected, 'contractNumber') || isLockedField(selected, 'payment60Received') || isLockedField(selected, 'finalPaymentReceived'))">
-      <h4>⚠️ Campos sensibles bloqueados</h4>
-      <p class="muted">Contrato firmado, pagos o entrega no se pueden modificar directamente. Solicita un ajuste con justificación.</p>
-      <div class="field">
-        <label class="field-label" for="adjust-reason-locked">Justificación del ajuste</label>
-        <textarea id="adjust-reason-locked" class="form-control" rows="3" placeholder="Explica el motivo del ajuste..." [(ngModel)]="adjustmentReason"></textarea>
-      </div>
-      <div class="form-actions">
-        <button class="btn-secondary" (click)="requestAdjustment(selected!, viewStage || selected.currentStage!)">Solicitar ajuste</button>
       </div>
     </div>
   </div>

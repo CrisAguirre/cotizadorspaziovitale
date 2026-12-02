@@ -44,6 +44,63 @@ export class PdfGeneratorService {
     return this.mesonFinalPricePerMl(furn) * (furn?.areaSqm || 1) * (furn?.quantity || 1);
   }
 
+  /** Suma de todos los mesones (valor final con IVA). */
+  private mesonClientTotal(quotation: Quotation): number {
+    let total = 0;
+    for (const area of quotation.areas || []) {
+      for (const furn of area.furniture || []) {
+        if (furn.type === 'meson') total += this.mesonClientPrice(furn);
+      }
+    }
+    return total;
+  }
+
+  /**
+   * Factor de precio para muebles NO mesón.
+   * `totals.totalCost` excluye los mesones pero `grandTotal` sí los incluye;
+   * si se usa grandTotal/totalCost el valor de los mesones se reparte entre los
+   * demás muebles. Se descuenta el mesón (neto de descuento) antes de dividir.
+   */
+  /** Total del PDF antes de descuento y viáticos = subtotal + IVA. */
+  private totalBeforeDiscount(totals: any): number {
+    if (Number.isFinite(totals?.totalWithTax) && totals.totalWithTax > 0) return totals.totalWithTax;
+    if (Number.isFinite(totals?.subtotal) && Number.isFinite(totals?.taxAmount)) {
+      return (totals.subtotal || 0) + (totals.taxAmount || 0);
+    }
+    return totals?.grandTotal || 0;
+  }
+
+  private nonMesonMarkupFactor(quotation: Quotation): number {
+    const totals: any = quotation.totals || {};
+    const totalCost = totals.totalCost || 0;
+    if (totalCost <= 0) return 1;
+    // Las filas se muestran antes del descuento global: la suma de filas debe
+    // coincidir con subtotal + IVA. Se descuenta el mesón completo.
+    const nonMesonGrand = this.totalBeforeDiscount(totals) - this.mesonClientTotal(quotation);
+    return nonMesonGrand > 0 ? nonMesonGrand / totalCost : 1;
+  }
+
+  /** Metros lineales de todos los mesones (para excluirlos del precio por m²). */
+  private mesonTotalSqm(quotation: Quotation): number {
+    let sqm = 0;
+    for (const area of quotation.areas || []) {
+      for (const furn of area.furniture || []) {
+        if (furn.type === 'meson') sqm += (furn.areaSqm || 0) * (furn.quantity || 1);
+      }
+    }
+    return sqm;
+  }
+
+  /** Precio por m² para muebles NO mesón, sin el valor de los mesones. */
+  private nonMesonPricePerSqm(quotation: Quotation): number {
+    const totals: any = quotation.totals || {};
+    const totalSqm = totals.totalSqm || 0;
+    const nonMesonSqm = totalSqm - this.mesonTotalSqm(quotation);
+    if (nonMesonSqm <= 0) return totals.pricePerSqm || 0;
+    const nonMesonGrand = this.totalBeforeDiscount(totals) - this.mesonClientTotal(quotation);
+    return nonMesonGrand > 0 ? nonMesonGrand / nonMesonSqm : (totals.pricePerSqm || 0);
+  }
+
 
   generateQuotationPdf(quotation: Quotation, appConfig: AppConfig | null) {
     this.downloadPdf(quotation, appConfig, { includeBranding: true, showTax: true });
@@ -292,7 +349,10 @@ export class PdfGeneratorService {
     const totals = quotation.totals || {
       totalCost: 0, grandTotal: 0, subtotal: 0, taxAmount: 0, discountAmount: 0, pricePerSqm: 0, viaticos: 0
     };
-    const markupFactor = totals.totalCost > 0 ? totals.grandTotal / totals.totalCost : 1;
+    // No usar grandTotal/totalCost ni pricePerSqm directos: los mesones están
+    // incluidos en esos valores y se redistribuirían entre los demás muebles.
+    const markupFactor = this.nonMesonMarkupFactor(quotation);
+    const nonMesonPricePerSqm = this.nonMesonPricePerSqm(quotation);
     const allAccessories: { furnName: string, acc: AccessoryItem, clientPrice: number }[] = [];
 
     // Muebles y Áreas
@@ -336,7 +396,7 @@ export class PdfGeneratorService {
           unitPrice = this.mesonFinalPricePerMl(furn) * (furn.areaSqm || 1);
           furnClientPrice = this.mesonClientPrice(furn);
         } else if (wConfig.clientPriceMode === 'unit_sqm') {
-          unitPrice = (furn.areaSqm || 0) * (totals.pricePerSqm || 0);
+          unitPrice = (furn.areaSqm || 0) * nonMesonPricePerSqm;
           furnClientPrice = unitPrice * (furn.quantity || 1);
         } else {
           unitPrice = furnBaseCost * markupFactor;

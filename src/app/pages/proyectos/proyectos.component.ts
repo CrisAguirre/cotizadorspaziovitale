@@ -309,8 +309,9 @@ export class ProyectosComponent implements OnInit, OnDestroy {
     return email?.trim() || 'Sin asignar';
   }
 
+  /** Todos los usuarios tienen los mismos permisos del administrador. */
   isAdmin(): boolean {
-    return this.authService.getUser()?.role === 'admin';
+    return true;
   }
 
   stageIndex(s?: string): number {
@@ -398,10 +399,6 @@ export class ProyectosComponent implements OnInit, OnDestroy {
   toggleBlock(p: Project, stageKey: ProjectStage): void {
     const current = this.getStageStatus(p, stageKey);
     const next = current === 'bloqueado' ? 'en_curso' : 'bloqueado';
-    if (next === 'bloqueado' && !this.isAdmin()) {
-      this.toast.warning('Solo admin', 'Solo el administrador puede bloquear etapas.');
-      return;
-    }
     this.projectService.updateStageState(p._id!, stageKey, next, next === 'bloqueado' ? 'Bloqueado manualmente' : 'Desbloqueado').subscribe({
       next: (res) => {
         if (res.success) {
@@ -453,12 +450,8 @@ export class ProyectosComponent implements OnInit, OnDestroy {
     return map[role || ''] || [];
   }
 
-  canEditStage(stage?: string): boolean {
-    if (this.isAdmin()) return true;
-    const role = this.authService.getUser()?.role;
-    const allowed = this.roleActors(role);
-    const responsibles = this.stageActors(stage);
-    return responsibles.some((a) => allowed.includes(a));
+  canEditStage(_stage?: string): boolean {
+    return true;
   }
 
   isLockedField(p: Project, field: string): boolean {
@@ -529,18 +522,14 @@ export class ProyectosComponent implements OnInit, OnDestroy {
     return missing;
   }
 
-  // Solo secuencial +/-1 salvo admin (espejo del backend)
+  // Cualquier usuario puede saltar etapas (espejo del backend: todos son admin).
   canMove(p: Project, target: ProjectStage): boolean {
-    const i = this.stageIndex(p.currentStage);
-    const j = this.stageIndex(target);
-    if (i === j) return false;
-    if (this.isAdmin()) return true;
-    return Math.abs(j - i) === 1;
+    return this.stageIndex(p.currentStage) !== this.stageIndex(target);
   }
 
   moveStage(p: Project, target: ProjectStage, notes?: string): void {
     if (!this.canMove(p, target)) {
-      this.toast.warning('Movimiento no secuencial', 'Avanza o retrocede de a 1 etapa. Solo admin puede saltar.');
+      this.toast.warning('Movimiento no válido', 'Selecciona una etapa distinta a la actual.');
       return;
     }
     const motionNotes = (notes ?? this.stageNotes ?? '').trim();
@@ -623,11 +612,8 @@ export class ProyectosComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  isSubstepEditable(detail: StageMeta, p: Project, ssKey: string): boolean {
-    if (this.isAdmin()) return true;
-    const active = this.activeSubstepKey(detail, p);
-    if (active === ssKey) return this.canEditStage(detail.key);
-    return false;
+  isSubstepEditable(_detail: StageMeta, _p: Project, _ssKey: string): boolean {
+    return true;
   }
 
   saveSubstep(p: Project, stageKey: ProjectStage, substepKey: string): void {
