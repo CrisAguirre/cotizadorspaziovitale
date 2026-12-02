@@ -160,17 +160,21 @@ export class QuotationCalculatorService {
           // Regla de 3: minutos = (m² × M.O) ÷ M2-lámina
           const sqmPerSheet = (s.sqmPerSheet || 0) > 0 ? s.sqmPerSheet! : (s._sqmPerSheet || 0);
           const laborMinutes = (s.laborMinutes || 0) > 0 ? s.laborMinutes! : (s._laborMinutes || 0);
+          let laborPerSqm = 0;
           if (s.quantityMode === 'sqm' && sqmPerSheet > 0 && laborMinutes > 0) {
             const minutes = (qty * laborMinutes) / sqmPerSheet;
             const laborCost = minutes * valorMinuto;
-            s._laborPerSqm = qty > 0 ? laborCost / qty : 0;
-            effectiveUnitPrice = effectiveUnitPrice + s._laborPerSqm;
+            laborPerSqm = qty > 0 ? laborCost / qty : 0;
+            effectiveUnitPrice = effectiveUnitPrice + laborPerSqm;
           }
           s.effectiveUnitPrice = effectiveUnitPrice;
+          s.laborPerSqm = laborPerSqm;
+          s._laborPerSqm = laborPerSqm;
         } else {
           effectiveUnitPrice = frozenUnitPrice;
           // Informativo: cuánto M.O. iba incluido en el precio guardado.
-          s._laborPerSqm = Math.max(0, effectiveUnitPrice - (s.unitPrice || 0));
+          s.laborPerSqm = Math.max(0, effectiveUnitPrice - (s.unitPrice || 0));
+          s._laborPerSqm = s.laborPerSqm;
         }
 
         s.totalPrice = qty * effectiveUnitPrice;

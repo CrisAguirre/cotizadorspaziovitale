@@ -152,6 +152,25 @@ describe('QuotationWizard saveQuotation (fix guardar + sobrescribir)', () => {
     }
   });
 
+  it('reconstruye la M.O. discriminada al abrir una cotización guardada', () => {
+    const { cmp } = makeComponent();
+    (cmp as any).activeQuotation.areas = [{
+      name: 'COCINA',
+      furniture: [{
+        name: 'Mueble',
+        supplies: [{
+          description: 'Melamina', quantity: 3, total: 3, quantityMode: 'sqm',
+          unitPrice: 100000, totalPrice: 306000, sqmPerSheet: 3, laborMinutes: 30
+        }]
+      }]
+    }];
+    (cmp as any).hydrateSupplyItems();
+    const sup = (cmp as any).activeQuotation.areas[0].furniture[0].supplies[0];
+    expect(sup.effectiveUnitPrice).toBe(102000);
+    expect(sup.laborPerSqm).toBe(2000);
+    expect(sup._laborPerSqm).toBe(2000);
+  });
+
   it('loadConfig no pisa porcentajes ni totales de una cotización guardada', () => {
     const { cmp } = makeComponent();
     (cmp as any).activeQuotation._id = 'q1';

@@ -111,24 +111,27 @@ export class PdfGeneratorService {
   }
 
   /**
-   * Versión alterna SOLO para administrador: fuerza la tabla de herrajes con
-   * precios aunque la cotización esté en modo "incluidos" o "selective".
-   * No modifica la cotización ni su modo (eso afecta al PDF normal).
+   * PDF alterno de herrajes. Fuerza la tabla aunque la cotización esté en modo
+   * "incluidos" o "selective". No modifica la cotización ni su modo.
+   * - Admin: cada herraje con su precio y subtotal (como siempre).
+   * - Otros usuarios: cada herraje solo con cantidad y un total único de herrajes.
    */
   generateHardwarePricesPdf(quotation: Quotation, appConfig: AppConfig | null) {
+    const isAdmin = this.authService.getUser()?.role === 'admin';
     const copy: Quotation = JSON.parse(JSON.stringify(quotation));
     copy.wizardConfig = { ...copy.wizardConfig, hardwareDisplayMode: 'table' };
     this.downloadPdf(copy, appConfig, {
       includeBranding: true,
       showTax: true,
-      fileNameSuffix: '_herrajes_con_precios'
+      hardwareSummary: !isAdmin,
+      fileNameSuffix: isAdmin ? '_herrajes_con_precios' : '_herrajes'
     });
   }
 
   private downloadPdf(
     quotation: Quotation,
     appConfig: AppConfig | null,
-    opts: { includeBranding: boolean; showTax: boolean; fileNameSuffix?: string }
+    opts: { includeBranding: boolean; showTax: boolean; fileNameSuffix?: string; hardwareSummary?: boolean }
   ) {
     try {
       const docDef: TDocumentDefinitions = {
@@ -158,7 +161,11 @@ export class PdfGeneratorService {
     }
   }
 
-  private buildContent(quotation: Quotation, appConfig: AppConfig | null, opts: { includeBranding: boolean; showTax: boolean }): Content[] {
+  private buildContent(
+    quotation: Quotation,
+    appConfig: AppConfig | null,
+    opts: { includeBranding: boolean; showTax: boolean; hardwareSummary?: boolean }
+  ): Content[] {
     const content: Content[] = [];
 
     // Header: logo y datos de Spazio Vitale solo en la versión con marca
@@ -512,7 +519,9 @@ export class PdfGeneratorService {
     // Q2: Tabla de herrajes (si aplica)
     if (wConfig.hardwareDisplayMode === 'table' && allAccessories.length > 0) {
       content.push({ text: 'Herrajes y Accesorios Adicionales', style: 'areaTitle', margin: [0, 10, 0, 10] });
-      const showPrices = this.canShowHardwarePrices;
+      // Admin: precio por herraje + subtotal. Otros: solo cantidades + total único.
+      const summaryOnly = !!opts.hardwareSummary;
+      const showPrices = !summaryOnly;
       const accBody: TableCell[][] = [
         [
           { text: 'Mueble', style: 'tableHeader' },
@@ -542,14 +551,12 @@ export class PdfGeneratorService {
         layout: 'lightHorizontalLines',
         margin: [0, 0, 0, 10]
       });
-      if (showPrices) {
-        content.push({
-          text: `Subtotal Herrajes: ${this.formatCurrency(accTotal)}`,
-          style: 'areaSubtotal',
-          alignment: 'right' as 'right',
-          margin: [0, 0, 0, 20]
-        });
-      }
+      content.push({
+        text: `${summaryOnly ? 'Total Herrajes' : 'Subtotal Herrajes'}: ${this.formatCurrency(accTotal)}`,
+        style: 'areaSubtotal',
+        alignment: 'right' as 'right',
+        margin: [0, 0, 0, 20]
+      });
     }
 
     // Totales

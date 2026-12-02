@@ -389,6 +389,15 @@ export class QuotationWizardComponent implements OnInit {
           if (!(s.effectiveUnitPrice || 0) && (s.totalPrice || 0) > 0 && qty > 0) {
             s.effectiveUnitPrice = s.totalPrice / qty;
           }
+          // M.O. discriminada: se toma la persistida o se deriva del precio efectivo.
+          // Sin esto, el detalle desaparecía al guardar y reabrir (era transitorio).
+          const laborPerSqm = (s.laborPerSqm || 0) > 0
+            ? s.laborPerSqm!
+            : Math.max(0, (s.effectiveUnitPrice || 0) - (s.unitPrice || 0));
+          if (laborPerSqm > 0) {
+            s.laborPerSqm = laborPerSqm;
+            s._laborPerSqm = laborPerSqm;
+          }
           if (s._isManual) return;
           if (!s._lamina) s._lamina = s.description || '';
           if (!s._laminaSearch) s._laminaSearch = s._lamina;
@@ -968,6 +977,7 @@ export class QuotationWizardComponent implements OnInit {
     // Precio efectivo congelado: al cambiar de material se invalida para que se
     // recalcule con el precio de la nueva lámina y la tarifa vigente.
     item.effectiveUnitPrice = 0;
+    item.laborPerSqm = 0;
 
     // Base de mano de obra por m² (regla de 3): se persiste, no solo en campos transitorios.
     item.sqmPerSheet = material.sqmPerSheet || 0;
@@ -1045,12 +1055,14 @@ export class QuotationWizardComponent implements OnInit {
   /** Edición manual del precio: se descarta el precio congelado y se recalcula. */
   onSupplyPriceChange(sup: SupplyItem): void {
     sup.effectiveUnitPrice = 0;
+    sup.laborPerSqm = 0;
     this.recalculate();
   }
 
   /** Cambiar la modalidad de venta cambia la base del precio: se recalcula. */
   onSupplyModeChange(sup: SupplyItem): void {
     sup.effectiveUnitPrice = 0;
+    sup.laborPerSqm = 0;
     this.recalculate();
   }
 

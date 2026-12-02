@@ -906,7 +906,11 @@
                         class="form-control-sm num-input" [readonly]="!sup._isManual" inputmode="decimal">
                       <span class="sqm-label" *ngIf="sup.quantityMode === 'sqm'">/m²</span>
                     </div>
-                    <div class="picker-meta" *ngIf="sup._laborPerSqm">+ M.O ${{ sup._laborPerSqm | number:'1.0-2' }}/m²</div>
+                    <div class="picker-meta" *ngIf="sup.quantityMode === 'sqm' && (sup._laborPerSqm || 0) > 0">
+                      Material ${{ sup.unitPrice | number:'1.0-2' }}/m²
+                      + M.O. ${{ sup._laborPerSqm | number:'1.0-2' }}/m²
+                      = ${{ (sup.effectiveUnitPrice || (sup.unitPrice + (sup._laborPerSqm || 0))) | number:'1.0-2' }}/m²
+                    </div>
                   </td>
                   <td>$ {{ sup.totalPrice | number:'1.0-2' }}</td>
                   <td><button class="btn-icon text-error" title="Eliminar"

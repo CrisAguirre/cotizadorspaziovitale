@@ -120,3 +120,32 @@ describe('PdfGeneratorService - liquidación de mesones', () => {
     expect(getTotal(furn)).toBe(178500);
   });
 });
+
+describe('PdfGeneratorService - PDF alterno de herrajes', () => {
+  const quotation: any = {
+    number: 1,
+    client: { name: 'Cliente' },
+    areas: [],
+    wizardConfig: { hardwareDisplayMode: 'included' }
+  };
+
+  function setup(role: string) {
+    const authService = { getUser: () => ({ role }) };
+    const svc = new PdfGeneratorService({ error: jasmine.createSpy('error') } as any, authService as any);
+    const spy = spyOn<any>(svc, 'downloadPdf').and.stub();
+    svc.generateHardwarePricesPdf(quotation, null);
+    return spy.calls.mostRecent().args[2];
+  }
+
+  it('admin: descarga detalle con precios por herraje', () => {
+    const opts = setup('admin');
+    expect(opts.hardwareSummary).toBeFalse();
+    expect(opts.fileNameSuffix).toBe('_herrajes_con_precios');
+  });
+
+  it('otros perfiles: descarga cantidades y total único de herrajes', () => {
+    const opts = setup('comercial');
+    expect(opts.hardwareSummary).toBeTrue();
+    expect(opts.fileNameSuffix).toBe('_herrajes');
+  });
+});

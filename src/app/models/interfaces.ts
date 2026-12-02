@@ -96,6 +96,8 @@ export interface SupplyItem {
   laborMinutes?: number;
   // Precio unitario efectivo congelado (material + M.O. por m²). Manda sobre unitPrice.
   effectiveUnitPrice?: number;
+  // Mano de obra por m² discriminada (persistida para mostrarla al reabrir).
+  laborPerSqm?: number;
   // Transitorios del dropdown de láminas (no se persisten en BD)
   _lamina?: string;
   _colorGroup?: string;
