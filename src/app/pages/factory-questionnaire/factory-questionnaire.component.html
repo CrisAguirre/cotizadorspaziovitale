@@ -1,0 +1,69 @@
+<div class="factory-survey-page">
+  <div class="page-header">
+    <div>
+      <h1>🔩 Cuestionario de Fábrica</h1>
+      <p>Requerimiento para definir las etapas 6 (Fabricación) y 7 (Entrega e Instalación) del monitor de proyectos.</p>
+    </div>
+    <button class="btn-primary" (click)="save()" [disabled]="saving">
+      {{ saving ? 'Guardando…' : '💾 Guardar cuestionario' }}
+    </button>
+  </div>
+
+  <div class="glass-panel intro" *ngIf="isAdmin">
+    <p><strong>Responsable (gerencia):</strong> {{ userName }}</p>
+    <p class="muted">
+      Las respuestas marcadas con <span class="rec-tag">Recomendado</span> son las sugeridas por diseño.
+      Puedes cambiarlas según lo que indique fábrica. Las preguntas cerradas permiten consolidar el
+      requerimiento con precisión para definir interfaces y funciones.
+    </p>
+    <div class="success-banner" *ngIf="saved">✓ Guardado correctamente.</div>
+    <div class="error-banner" *ngIf="error">{{ error }}</div>
+  </div>
+
+  <div class="glass-panel" *ngIf="!isAdmin && !loading">
+    <p class="muted">Este módulo es visible solo para el administrador de gerencia.</p>
+  </div>
+
+  <div *ngIf="loading" class="glass-panel"><p class="muted">Cargando…</p></div>
+
+  <ng-container *ngIf="isAdmin">
+    <section class="survey-section" *ngFor="let section of sections">
+      <h2>{{ section.label }}</h2>
+      <p class="section-intro">{{ section.intro }}</p>
+
+      <div class="question" *ngFor="let q of questionsFor(section.key)">
+        <div class="q-text">
+          <strong>{{ q.id }}</strong> · {{ q.text }}
+          <span class="q-type">{{ q.type === 'single' ? 'Selección única' : 'Selección múltiple' }}</span>
+        </div>
+        <div class="options">
+          <label
+            *ngFor="let opt of q.options"
+            class="option"
+            [class.selected]="isSelected(q, opt.value)"
+          >
+            <input
+              type="checkbox"
+              [checked]="isSelected(q, opt.value)"
+              (change)="toggle(q, opt.value)"
+            />
+            <span>{{ opt.label }}</span>
+            <span class="rec-tag" *ngIf="opt.recommended">Recomendado</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-note">
+        <label>Observaciones de {{ section.label }} (opcional)</label>
+        <textarea class="form-control" rows="2" [(ngModel)]="sectionNotes[section.key]"></textarea>
+      </div>
+    </section>
+
+    <div class="glass-panel footer-actions">
+      <button class="btn-primary" (click)="save()" [disabled]="saving">
+        {{ saving ? 'Guardando…' : '💾 Guardar cuestionario' }}
+      </button>
+      <span class="muted">El cuestionario se guarda como insumo para la siguiente iteración del módulo.</span>
+    </div>
+  </ng-container>
+</div>

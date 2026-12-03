@@ -24,6 +24,7 @@ import { ActivityComponent } from './pages/activity/activity.component';
 import { ProyectosComponent } from './pages/proyectos/proyectos.component';
 import { ControlComponent } from './pages/control/control.component';
 import { CurrencyInputDirective } from './directives/currency-input.directive';
+import { FactoryQuestionnaireComponent } from './pages/factory-questionnaire/factory-questionnaire.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -35,6 +36,7 @@ const routes: Routes = [
       { path: 'dashboard', component: DashboardComponent },
       { path: 'price-list', component: PriceListComponent },
       { path: 'settings', component: SettingsComponent },
+      { path: 'settings/factory-questionnaire', component: FactoryQuestionnaireComponent },
       { path: 'quotations', component: QuotationListComponent },
       { path: 'quotations/new', component: QuotationWizardComponent },
       { path: 'quotations/view/:id', component: QuotationViewComponent },
@@ -67,7 +69,8 @@ const routes: Routes = [
     ActivityComponent,
     ProyectosComponent,
     ControlComponent,
-    CurrencyInputDirective
+    CurrencyInputDirective,
+    FactoryQuestionnaireComponent
   ],
   imports: [
     BrowserModule,

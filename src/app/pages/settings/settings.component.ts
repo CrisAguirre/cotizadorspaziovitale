@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { ConfigService } from '../../services/config.service';
+import { AuthService } from '../../services/auth.service';
 import { AppConfig, WasteRange } from '../../models/interfaces';
 import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 
@@ -17,7 +19,9 @@ export class SettingsComponent implements OnInit {
 
   constructor(
     private configService: ConfigService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private router: Router
   ) {
     this.configForm = this.fb.group({
       laborRatePerHour: [0, Validators.required],
@@ -42,6 +46,14 @@ export class SettingsComponent implements OnInit {
 
   get wasteTable() {
     return this.configForm.get('wasteTable') as FormArray;
+  }
+
+  get isAdmin(): boolean {
+    return this.authService.getUser()?.role === 'admin';
+  }
+
+  openFactoryQuestionnaire(): void {
+    this.router.navigate(['/settings/factory-questionnaire']);
   }
 
   addWasteRange() {

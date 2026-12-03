@@ -4,6 +4,9 @@
     <p>Parámetros globales y tablas de desperdicio.</p>
   </div>
   <div class="header-actions">
+    <button *ngIf="isAdmin" class="btn-secondary" (click)="openFactoryQuestionnaire()">
+      🔩 Cuestionario de Fábrica (Etapas 6 y 7)
+    </button>
     <a class="btn-primary btn-download-pdf" href="/assets/manual-usuario-spazio-vitale.pdf" download="manual-usuario-spazio-vitale.pdf" title="Descargar manual completo de usuario en PDF">
       ⬇️ Descargar manual (PDF)
     </a>
